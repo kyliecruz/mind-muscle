@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mind Muscle</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #07061a; --ink: #f6f3ff; --muted: #bdb6e6; --line: rgba(173, 146, 255, .30);
+    --card: rgba(19, 15, 50, .74); --field: rgba(9, 7, 30, .70);
+    --blue: #5b8cff; --purple: #9d6bff; --pink: #ff6ec7; --white: #ffffff;
+    --grad: linear-gradient(135deg, #5b8cff 0%, #9d6bff 50%, #ff6ec7 100%);
+    --soft: rgba(157, 107, 255, .18);
+    --ok: #5ef0bd; --ok-soft: rgba(94, 240, 189, .13);
+    --bad: #ff8fb0; --bad-soft: rgba(255, 110, 160, .15);
+    --warn: #ffd98a; --warn-soft: rgba(255, 217, 138, .12);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh;
+    background:
+      radial-gradient(ellipse 60% 45% at 12% 8%, rgba(91, 140, 255, .38), transparent 70%),
+      radial-gradient(ellipse 55% 40% at 90% 18%, rgba(255, 110, 199, .30), transparent 70%),
+      radial-gradient(ellipse 70% 50% at 55% 95%, rgba(157, 107, 255, .40), transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  /* starfield */
+  body::before, body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(1.2px 1.2px at 23px 41px, #fff, transparent),
+      radial-gradient(1px 1px at 151px 87px, #fff, transparent),
+      radial-gradient(1.6px 1.6px at 93px 163px, #ffd6f2, transparent),
+      radial-gradient(1px 1px at 201px 13px, #cfdcff, transparent),
+      radial-gradient(1.3px 1.3px at 251px 211px, #fff, transparent),
+      radial-gradient(1px 1px at 61px 241px, #e7dcff, transparent);
+    background-size: 280px 280px; opacity: .75;
+  }
+  body::after { background-size: 410px 410px; background-position: 130px 70px; opacity: .5; animation: twinkle 5s ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity: .2; } to { opacity: .7; } }
+  @media (prefers-reduced-motion: reduce) { body::after, .demo-stage.animate, .planet { animation: none !important; } }
+
+  .wrap { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; padding: 24px 16px 60px; }
+  header h1 { margin: 0; font-size: 2.3rem; letter-spacing: -0.5px; }
+  header h1 .gt { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { margin: 4px 0 20px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+  label { font-weight: 600; display: block; margin-bottom: 6px; }
+  input, select, button { font: inherit; }
+  input[type=text], select { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
+  select option { background: #120e33; color: var(--ink); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 180px; }
+  .btn { border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 700; cursor: pointer; background: var(--grad); color: var(--white); box-shadow: 0 4px 18px rgba(157, 107, 255, .35); }
+  .btn.secondary { background: var(--soft); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+  .btn.small { padding: 7px 12px; font-size: .9rem; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  a { color: #b8c9ff; }
+  .btn:focus-visible, .tab:focus-visible, input:focus-visible, select:focus-visible, .opt:focus-visible, .seg button:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  .status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 10px var(--ok); } .dot.bad { background: var(--bad); box-shadow: 0 0 10px var(--bad); } .dot.wait { background: var(--warn); }
+  .msg { padding: 12px 14px; border-radius: 12px; margin-top: 12px; }
+  .msg.bad { background: var(--bad-soft); color: var(--bad); border: 1px solid rgba(255, 143, 176, .35); }
+  .msg.warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(255, 217, 138, .3); }
+  .msg ul { margin: 6px 0 0; padding-left: 20px; }
+  .msg code { color: inherit; }
+  details summary { cursor: pointer; color: var(--muted); }
+  pre { white-space: pre-wrap; word-break: break-word; background: var(--field); padding: 10px; border-radius: 10px; max-height: 300px; overflow: auto; font-size: .85rem; }
+  .muted { color: var(--muted); }
+  .hidden { display: none !important; }
+
+  /* depth selector */
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .seg button { flex: 1; padding: 11px 8px; border: 0; background: var(--field); color: var(--ink); cursor: pointer; font-weight: 600; }
+  .seg button[aria-pressed=true] { background: var(--grad); color: var(--white); }
+  .hint { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 16px; }
+  .tab { flex: 1 1 140px; border: 2px solid var(--line); background: var(--field); color: var(--ink); border-radius: 14px; padding: 12px; font-weight: 700; cursor: pointer; }
+  .tab[aria-selected=true] { border-color: transparent; background: var(--grad); color: var(--white); }
+  .tab small { display: block; font-weight: 400; opacity: .8; }
+  h2 { margin: 0 0 8px; font-size: 1.5rem; }
+  h3 { margin: 22px 0 8px; font-size: 1.15rem; color: #d9cbff; }
+  h4 { margin: 16px 0 4px; font-size: 1.05rem; color: #ffc4ea; }
+
+  /* picture */
+  figure.pic { margin: 0 0 16px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--field); }
+  figure.pic img { display: block; width: 100%; max-height: 380px; object-fit: contain; background: #000; }
+  figure.pic figcaption { padding: 8px 12px; font-size: .85rem; color: var(--muted); }
+
+  /* diagram */
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 8px; }
+  .flow .step { width: 100%; max-width: 480px; text-align: center; padding: 12px; border-radius: 14px; background: var(--soft); border: 2px solid var(--purple); font-weight: 600; }
+  .flow .arrow { color: var(--pink); font-size: 1.4rem; line-height: 1; }
+
+  /* animated demo */
+  .demo { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--field); }
+  .demo-stage { position: relative; min-height: 230px; padding: 26px 22px 22px; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden;
+    background: radial-gradient(circle at 20% 20%, rgba(91, 140, 255, .35), transparent 50%), radial-gradient(circle at 85% 80%, rgba(255, 110, 199, .30), transparent 50%), #0b0926; }
+  .demo-stage.animate .demo-content { animation: warp .6s ease-out; }
+  @keyframes warp { from { opacity: 0; transform: translateY(14px) scale(.96); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+  .demo-num { font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: var(--pink); font-weight: 700; }
+  .demo-title { font-size: 1.45rem; font-weight: 800; margin: 6px 0; }
+  .demo-detail { color: #ddd6ff; max-width: 560px; margin: 0 auto; }
+  .planet { position: absolute; width: 70px; height: 70px; border-radius: 50%; right: -18px; top: -18px; background: var(--grad); opacity: .55; filter: blur(.5px); animation: orbit 9s linear infinite; }
+  .planet.two { width: 34px; height: 34px; left: 18px; bottom: 16px; right: auto; top: auto; animation-duration: 13s; animation-direction: reverse; }
+  @keyframes orbit { 0% { transform: translate(0, 0); } 50% { transform: translate(-14px, 10px); } 100% { transform: translate(0, 0); } }
+  .demo-bar { height: 5px; background: rgba(255, 255, 255, .08); }
+  .demo-bar span { display: block; height: 100%; width: 0; background: var(--grad); transition: width .4s; }
+  .demo-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 12px; }
+  .demo-controls label { display: inline-flex; gap: 6px; align-items: center; font-weight: 500; margin: 0 0 0 auto; }
+
+  /* worked examples */
+  .example { border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; background: rgba(91, 140, 255, .07); }
+  .example .prob { font-weight: 700; }
+  .example ol { margin: 8px 0; padding-left: 22px; }
+  .eq { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.12rem; letter-spacing: .02em; }
+  .example .ans { display: inline-block; margin-top: 4px; padding: 4px 12px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+  dl.vocab { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+  dl.vocab dt { font-weight: 700; color: #ffc4ea; }
+  dl.vocab dd { margin: 0; }
+  @media (max-width: 520px) { dl.vocab { grid-template-columns: 1fr; } dl.vocab dd { margin-bottom: 8px; } }
+
+  /* listen */
+  .sentence.now { background: rgba(255, 110, 199, .28); border-radius: 4px; box-shadow: 0 0 0 2px rgba(255, 110, 199, .28); }
+  .listen-text { font-size: 1.1rem; line-height: 1.85; }
+  .listen-text h4 { margin-top: 18px; }
+
+  /* quiz */
+  .q { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; background: rgba(255, 255, 255, .02); }
+  .q .opt { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
+  .q .opt:hover { border-color: var(--purple); }
+  .q .opt.right { border-color: var(--ok); background: var(--ok-soft); }
+  .q .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .q .why { margin-top: 6px; }
+
+  /* interactive games */
+  .game { border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 18px 0; background: rgba(91, 140, 255, .05); }
+  .game h3 { margin-top: 0; }
+  .game-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  ol.order { list-style: none; padding: 0; margin: 8px 0 0; }
+  .drag-item { display: flex; gap: 10px; align-items: center; padding: 10px 12px; margin: 8px 0; border-radius: 12px; background: var(--soft); border: 2px solid var(--line); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .drag-item .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #fff; font-weight: 800; font-size: .9rem; }
+  .drag-item .txt { flex: 1; font-weight: 600; }
+  .drag-item .grip { color: var(--muted); font-size: 1.2rem; }
+  .drag-item .mv { display: flex; gap: 4px; }
+  .drag-item .mv button { border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; }
+  .drag-item.right, .slot.right { border-color: var(--ok); background: var(--ok-soft); }
+  .drag-item.wrong, .slot.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .dragging { opacity: .3; }
+  .ghost { position: fixed; z-index: 1000; pointer-events: none; margin: 0; opacity: .95; transform: rotate(2deg) scale(1.03); box-shadow: 0 12px 40px rgba(0, 0, 0, .55); }
+  .over { outline: 3px dashed var(--pink); outline-offset: 2px; }
+  .bank { display: flex; flex-wrap: wrap; gap: 8px; min-height: 58px; padding: 10px; border: 2px dashed var(--line); border-radius: 12px; align-items: center; }
+  .bank:empty::after { content: "All words placed! Press Check."; color: var(--muted); font-size: .9rem; }
+  .chip { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; background: var(--grad); color: #fff; font-weight: 700; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .chip.selected { outline: 3px solid #fff; outline-offset: 2px; }
+  .chip:focus-visible, .slot:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  .match-row { display: grid; grid-template-columns: minmax(140px, 210px) 1fr; gap: 12px; align-items: center; margin: 10px 0; }
+  .slot { min-height: 48px; border: 2px dashed var(--line); border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 4px; color: var(--muted); font-size: .9rem; cursor: pointer; }
+  @media (max-width: 560px) { .match-row { grid-template-columns: 1fr; gap: 4px; } }
+  .rate { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .rate button[aria-pressed=true] { outline: 3px solid var(--pink); }
+  .spinner { width: 18px; height: 18px; border: 3px solid rgba(255, 255, 255, .15); border-top-color: var(--pink); border-radius: 50%; animation: spin .9s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .note { font-size: .9rem; color: var(--muted); margin-top: 10px; }
+  .fav { display: inline-block; background: var(--grad); color: var(--white); padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: .9rem; }
+  .linkrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .linkrow a { text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="emoji" aria-hidden="true">🌌</span> <span class="gt">Mind Muscle</span></h1>
+    <p>One topic, three ways to learn it. Pick the one that clicks for you.</p>
+  </header>
+
+  <!-- 1. Connection -->
+  <section class="card" aria-labelledby="conn-h">
+    <div class="status">
+      <span id="conn-dot" class="dot wait" aria-hidden="true"></span>
+      <strong id="conn-h">AI connection:</strong>
+      <span id="conn-text">Checking…</span>
+      <button id="recheck" class="btn small secondary" type="button">Check again</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div>
+        <label for="model">Model</label>
+        <select id="model"><option value="">(no models found yet)</option></select>
+      </div>
+      <div>
+        <label for="base">LM Studio address</label>
+        <input id="base" type="text" spellcheck="false">
+      </div>
+    </div>
+    <div id="conn-help" class="hidden"></div>
+  </section>
+
+  <!-- 2. Topic -->
+  <section class="card">
+    <form id="form">
+      <div class="row">
+        <div style="flex:2 1 260px">
+          <label for="topic">What do you want to learn?</label>
+          <input id="topic" type="text" maxlength="120" placeholder="e.g. photosynthesis, adding fractions, Pythagorean theorem" required>
+        </div>
+        <div>
+          <label for="level">Level</label>
+          <select id="level">
+            <option>Grade 3-5</option>
+            <option selected>Grade 6-8</option>
+            <option>Grade 9-12</option>
+            <option>University</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <label id="depth-l">How deep?</label>
+        <div class="seg" role="group" aria-labelledby="depth-l" id="depth">
+          <button type="button" data-depth="quick" aria-pressed="false">⚡ Quick</button>
+          <button type="button" data-depth="standard" aria-pressed="true">📘 Standard</button>
+          <button type="button" data-depth="deep" aria-pressed="false">🔭 Deep dive</button>
+        </div>
+        <div id="depth-hint" class="hint"></div>
+      </div>
+      <div class="row" style="margin-top:16px; align-items:center">
+        <button id="go" class="btn" type="submit" style="flex:0 0 auto">✨ Make my lesson</button>
+        <button id="cancel" class="btn secondary hidden" type="button" style="flex:0 0 auto">Cancel</button>
+      </div>
+      <div class="row" style="margin-top:10px; align-items:center">
+        <span class="muted" style="flex:0 0 auto">No AI? Try a sample:</span>
+        <button class="btn small secondary" type="button" data-sample="science" style="flex:0 0 auto">🌱 Photosynthesis</button>
+        <button class="btn small secondary" type="button" data-sample="math" style="flex:0 0 auto">➗ Adding fractions</button>
+      </div>
+    </form>
+    <div id="progress" class="msg warn hidden" role="status" aria-live="polite">
+      <div class="status"><span class="spinner"></span><span id="progress-text">Starting…</span></div>
+    </div>
+    <div id="error" class="msg bad hidden" role="alert"></div>
+  </section>
+
+  <!-- 3. Lesson -->
+  <section id="lesson" class="card hidden" aria-live="polite">
+    <h2 id="l-title"></h2>
+    <div id="fav-line" class="muted"></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-see" data-tab="see" aria-controls="p-see">👀 Read &amp; See<small>text, picture, demo</small></button>
+      <button class="tab" role="tab" id="tab-listen" data-tab="listen" aria-controls="p-listen">🎧 Listen<small>read aloud</small></button>
+      <button class="tab" role="tab" id="tab-do" data-tab="do" aria-controls="p-do">✋ Do<small>activity + quiz</small></button>
+    </div>
+
+    <div id="p-see" role="tabpanel" aria-labelledby="tab-see">
+      <figure id="pic" class="pic hidden">
+        <img id="pic-img" alt="">
+        <figcaption id="pic-cap"></figcaption>
+      </figure>
+
+      <h3 style="margin-top:0">🎬 Watch the demo</h3>
+      <div class="demo">
+        <div id="demo-stage" class="demo-stage">
+          <div class="planet" aria-hidden="true"></div><div class="planet two" aria-hidden="true"></div>
+          <div class="demo-content" aria-live="polite">
+            <div id="demo-num" class="demo-num"></div>
+            <div id="demo-title" class="demo-title"></div>
+            <div id="demo-detail" class="demo-detail"></div>
+          </div>
+        </div>
+        <div class="demo-bar"><span id="demo-bar"></span></div>
+        <div class="demo-controls">
+          <button id="demo-prev" class="btn small secondary" type="button" aria-label="Previous step">⏮</button>
+          <button id="demo-play" class="btn small" type="button">▶ Play demo</button>
+          <button id="demo-next" class="btn small secondary" type="button" aria-label="Next step">⏭</button>
+          <label><input id="demo-voice" type="checkbox" checked> Narrate</label>
+        </div>
+      </div>
+      <div class="linkrow">
+        <a id="yt-link" class="btn small secondary" target="_blank" rel="noopener">▶️ Find real videos on YouTube</a>
+        <a id="ka-link" class="btn small secondary" target="_blank" rel="noopener">🎓 Search Khan Academy</a>
+      </div>
+
+      <div id="see-sections"></div>
+
+      <div id="ex-wrap" class="hidden">
+        <h3>🧮 Worked examples</h3>
+        <div id="see-examples"></div>
+      </div>
+
+      <h3>⭐ Key points</h3>
+      <ul id="see-points"></ul>
+
+      <div id="vocab-wrap" class="hidden">
+        <h3>📖 Key words</h3>
+        <dl id="see-vocab" class="vocab"></dl>
+      </div>
+
+      <h3>🗺️ How it works</h3>
+      <div id="see-flow" class="flow"></div>
+    </div>
+
+    <div id="p-listen" role="tabpanel" aria-labelledby="tab-listen" class="hidden">
+      <div id="tts-missing" class="msg warn hidden">Your browser can't read aloud. Try Chrome or Edge.</div>
+      <div class="row" style="align-items:end">
+        <div style="flex:0 0 auto" class="row">
+          <button id="play" class="btn" type="button">▶ Play</button>
+          <button id="pause" class="btn secondary" type="button">⏸ Pause</button>
+          <button id="stop" class="btn secondary" type="button">⏹ Stop</button>
+        </div>
+        <div>
+          <label for="rate">Speed</label>
+          <select id="rate"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select>
+        </div>
+        <div>
+          <label for="voice">Voice</label>
+          <select id="voice"></select>
+        </div>
+      </div>
+      <div class="listen-text" id="listen-text"></div>
+    </div>
+
+    <div id="p-do" role="tabpanel" aria-labelledby="tab-do" class="hidden">
+      <h3 id="do-title" style="margin-top:0"></h3>
+      <div id="do-materials-wrap"><strong>You'll need:</strong><ul id="do-materials"></ul></div>
+      <ol id="do-steps"></ol>
+
+      <div id="order-game" class="game hidden">
+        <h3>🔀 Put the steps in order</h3>
+        <p class="muted">Drag the cards into the right order (or use the ▲ ▼ arrows).</p>
+        <ol id="order-list" class="order"></ol>
+        <div class="game-btns">
+          <button id="order-check" class="btn small" type="button">Check my order</button>
+          <button id="order-shuffle" class="btn small secondary" type="button">Shuffle again</button>
+          <span id="order-result" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div id="match-game" class="game hidden">
+        <h3>🧩 Match the words</h3>
+        <p class="muted">Drag each word onto its meaning. On a phone or keyboard: tap a word, then tap the box where it goes.</p>
+        <div id="match-bank" class="bank" data-drop="bank" aria-label="Word bank"></div>
+        <div id="match-rows"></div>
+        <div class="game-btns">
+          <button id="match-check" class="btn small" type="button">Check matches</button>
+          <button id="match-reset" class="btn small secondary" type="button">Start over</button>
+          <span id="match-result" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <h3>📝 Quiz</h3>
+      <div id="quiz"></div>
+      <div id="score" class="muted"></div>
+    </div>
+
+    <div class="rate">
+      <span>Did this format help you?</span>
+      <button class="btn small secondary" type="button" data-vote="up" aria-pressed="false">👍 Yes</button>
+      <button class="btn small secondary" type="button" data-vote="down" aria-pressed="false">👎 Not really</button>
+      <span id="vote-thanks" class="muted"></span>
+    </div>
+    <p class="note">⚠️ AI-generated lesson. AI can make mistakes, so double-check important facts and answers. <span id="meta"></span></p>
+    <details>
+      <summary>Show what the AI actually sent back</summary>
+      <pre id="raw"></pre>
+    </details>
+  </section>
+
+  <section class="card">
+    <strong>Your learning stats</strong> <span class="muted">(saved on this computer only)</span>
+    <div id="stats" class="muted" style="margin-top:6px"></div>
+    <button id="reset-stats" class="btn small secondary" type="button" style="margin-top:10px">Reset stats</button>
+  </section>
+</div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const FORMATS = { see: "Read & See", listen: "Listen", do: "Do" };
+
+/* ---------- Safe storage (never crashes the app) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("mm_" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("mm_" + k, JSON.stringify(v)); } catch {} }
+};
+
+/* ---------- Small DOM helper (textContent only, so AI text can't inject HTML) ---------- */
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const c of kids) n.append(c);
+  return n;
+}
+function fetchT(url, opts = {}, ms = 8000) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  return fetch(url, { ...opts, signal: ctl.signal }).finally(() => clearTimeout(t));
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+/* ---------- Math display + speech helpers ---------- */
+const SUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", "n": "ⁿ", "x": "ˣ" };
+function prettyMath(s) {
+  return String(s)
+    .replace(/\*\*(.+?)\*\*/g, "$1").replace(/__(.+?)__/g, "$1")
+    .replace(/\^\(?(-?[0-9nx]+)\)?/g, (_, p) => p.split("").map(c => SUP[c] || c).join(""))
+    .replace(/\bsqrt\s*\(/gi, "√(")
+    .replace(/(\S)\s*\*\s*(\S)/g, "$1 × $2")
+    .replace(/<=/g, "≤").replace(/>=/g, "≥").replace(/!=/g, "≠")
+    .replace(/\bpi\b/g, "π");
+}
+function speakable(s) {
+  return String(s).replace(/\*\*|__/g, "")
+    .replace(/(\w|\))\s*(\^2|²)/g, "$1 squared").replace(/(\w|\))\s*(\^3|³)/g, "$1 cubed")
+    .replace(/\^\(?(-?\w+)\)?/g, " to the power of $1")
+    .replace(/[⁰¹⁴⁵⁶⁷⁸⁹]+/g, m => " to the power of " + m.split("").map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join(""))
+    .replace(/√\s*\(?/g, "the square root of ").replace(/\bsqrt\s*\(/gi, "the square root of (")
+    .replace(/\s[×*]\s|×/g, " times ").replace(/\s÷\s|÷/g, " divided by ")
+    .replace(/≤|<=/g, " is less than or equal to ").replace(/≥|>=/g, " is greater than or equal to ")
+    .replace(/≠|!=/g, " does not equal ").replace(/\s=\s|=/g, " equals ").replace(/≈/g, " is about ")
+    .replace(/\s-\s/g, " minus ").replace(/\s\+\s/g, " plus ").replace(/π/g, " pi ")
+    .replace(/(\d)\s*\/\s*(\d)/g, "$1 over $2");
+}
+
+/* =====================================================================
+   1. CONNECTION: find LM Studio and the models it has loaded
+   ===================================================================== */
+let BASE = "";
+let usingProxy = false;
+
+async function detectBase() {
+  const saved = store.get("base", "");
+  if (location.protocol.startsWith("http")) {
+    try {
+      const r = await fetchT("/mm-health", {}, 2000);
+      if (r.ok && (await r.json()).mindmuscle) { usingProxy = true; return location.origin + "/lmstudio"; }
+    } catch {}
+  }
+  return saved || "http://localhost:1234";
+}
+function setConn(state, text) { $("#conn-dot").className = "dot " + state; $("#conn-text").textContent = text; }
+function showConnHelp(html, kind = "bad") {
+  const h = $("#conn-help");
+  if (!html) { h.className = "hidden"; h.innerHTML = ""; return; }
+  h.className = "msg " + kind; h.innerHTML = html;
+}
+async function listModels() {
+  try {
+    const r = await fetchT(BASE + "/api/v0/models");
+    if (r.ok) {
+      const j = await r.json();
+      const list = (j.data || []).filter(m => m.type !== "embeddings" && !/embed/i.test(m.id))
+        .map(m => ({ id: m.id, loaded: m.state === "loaded" }));
+      if (list.length) return list;
+    }
+  } catch {}
+  const r = await fetchT(BASE + "/v1/models");
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  return (j.data || []).filter(m => !/embed/i.test(m.id)).map(m => ({ id: m.id, loaded: null }));
+}
+async function checkConnection() {
+  setConn("wait", "Checking…"); showConnHelp("");
+  let models;
+  try { models = await listModels(); }
+  catch (e) {
+    setConn("bad", "Can't reach LM Studio");
+    const tips = [
+      "Open <b>LM Studio</b> → <b>Developer</b> tab → switch the server to <b>Running</b>.",
+      "Check the port it shows matches the address above (usually <code>1234</code>)."
+    ];
+    if (!usingProxy) tips.push("Easiest fix: start the app with <code>start-windows.bat</code> or <code>server.py</code> (see README). Or, in LM Studio's server settings, turn on <b>Enable CORS</b>.");
+    showConnHelp("Mind Muscle can't talk to LM Studio yet:<ul>" + tips.map(t => "<li>" + t + "</li>").join("") + "</ul>");
+    fillModels([]); return false;
+  }
+  if (!models.length) {
+    setConn("bad", "Server is on, but no model is loaded");
+    showConnHelp("In LM Studio, load a chat model (top bar → <b>Select a model to load</b>), then click <b>Check again</b>.");
+    fillModels([]); return false;
+  }
+  models.sort((a, b) => (b.loaded === true) - (a.loaded === true));
+  fillModels(models);
+  const loaded = models.filter(m => m.loaded === true).length;
+  setConn("ok", "Connected" + (usingProxy ? " (via server.py)" : "") + (loaded ? ` · ${loaded} model${loaded > 1 ? "s" : ""} loaded` : ""));
+  if (models.every(m => m.loaded === false)) showConnHelp("No model is loaded yet. LM Studio will try to load the one you pick, but that can take a minute. It's faster to load it in LM Studio first.", "warn");
+  return true;
+}
+function fillModels(models) {
+  const sel = $("#model"); sel.innerHTML = "";
+  if (!models.length) { sel.append(el("option", { value: "", text: "(no models found)" })); return; }
+  for (const m of models) {
+    const tag = m.loaded === true ? " ✅ loaded" : m.loaded === false ? " (not loaded)" : "";
+    sel.append(el("option", { value: m.id, text: m.id + tag }));
+  }
+  const saved = store.get("model", "");
+  if (models.some(m => m.id === saved && m.loaded !== false)) sel.value = saved;
+}
+
+/* =====================================================================
+   2. ASKING THE MODEL FOR A LESSON
+   ===================================================================== */
+const DEPTHS = {
+  quick:    { sections: "2 sections of 60 to 90 words each", quiz: 3, examples: "2", tokens: 3000, hint: "About a 2-minute read. Fastest to make." },
+  standard: { sections: "3 to 4 sections of 90 to 140 words each", quiz: 4, examples: "2 to 3", tokens: 4500, hint: "About a 5-minute read. Takes the AI a bit longer." },
+  deep:     { sections: "5 to 6 sections of 130 to 200 words each. Include a section called \"Real-world connections\" and one called \"Common mistakes\"", quiz: 5, examples: "3 to 4", tokens: 7000,
+              hint: "About a 10-minute read. Can take the AI a few minutes. Set the model's context length to 16384 in LM Studio for best results." }
+};
+let depth = store.get("depth", "standard");
+if (!DEPTHS[depth]) depth = "standard";
+
+const MATH_RE = /\b(maths?|mathematic\w*|equations?|algebra\w*|fractions?|decimals?|percent\w*|ratios?|proportions?|calculus|calculat\w*|geometry|trigonometr\w*|pythag\w*|exponents?|logarithms?|derivatives?|integrals?|integration|differentiation|probability|statistics?|arithmetic|multiplication|multiplying|division|dividing|subtraction|subtracting|addition|adding|quadratic\w*|polynomials?|slope|velocity|acceleration|momentum|density|ohm'?s law|stoichiometr\w*|formulas?|formulae|perimeter|area of|volume of|compound interest|simple interest|kinematics|newton'?s (?:second )?law|unit conversion|times tables?|long division|pre-?algebra|linear (?:equation|function)s?)\b|\d+\s*[-+×x*/÷^]\s*\d+/i;
+
+const LESSON_SCHEMA = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    image_search: { type: "string" },
+    sections: { type: "array", items: { type: "object", properties: { heading: { type: "string" }, text: { type: "string" } }, required: ["heading", "text"] } },
+    key_points: { type: "array", items: { type: "string" } },
+    vocabulary: { type: "array", items: { type: "object", properties: { term: { type: "string" }, meaning: { type: "string" } }, required: ["term", "meaning"] } },
+    examples: { type: "array", items: { type: "object", properties: { problem: { type: "string" }, steps: { type: "array", items: { type: "string" } }, answer: { type: "string" } }, required: ["problem", "steps", "answer"] } },
+    steps: { type: "array", items: { type: "object", properties: { step: { type: "string" }, detail: { type: "string" } }, required: ["step", "detail"] } },
+    activity: {
+      type: "object",
+      properties: { title: { type: "string" }, materials: { type: "array", items: { type: "string" } }, instructions: { type: "array", items: { type: "string" } } },
+      required: ["title", "materials", "instructions"]
+    },
+    quiz: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { question: { type: "string" }, options: { type: "array", items: { type: "string" }, minItems: 4, maxItems: 4 }, answer: { type: "string", enum: ["A", "B", "C", "D"] }, why: { type: "string" } },
+        required: ["question", "options", "answer", "why"]
+      }
+    }
+  },
+  required: ["title", "image_search", "sections", "key_points", "vocabulary", "examples", "steps", "activity", "quiz"]
+};
+
+function buildMessages(topic, level, depthKey) {
+  const d = DEPTHS[depthKey];
+  const isMath = MATH_RE.test(topic);
+  const mathRule = isMath
+    ? `This topic involves numbers. You MUST include ${d.examples} worked examples in "examples", each with a real equation and every calculation step written out (for example "3/4 + 1/8 = 6/8 + 1/8 = 7/8"). Use the real formula where one exists. Also show at least one equation inside the sections, and make at least half of the quiz questions require a calculation. Double-check every number.`
+    : `If the topic involves numbers, formulas, or calculations, include ${d.examples} worked examples with real equations in "examples". If it truly has no math, "examples" can be an empty list.`;
+  const system =
+`You are Mind Muscle, a friendly, accurate teacher. You write lessons that can be read, heard, watched, or done.
+Reply with ONLY one JSON object. No markdown, no code fences, no text before or after it.
+Use exactly this shape:
+{
+  "title": "short lesson title",
+  "image_search": "the exact title of the best Wikipedia article for a picture of this topic",
+  "sections": [{"heading": "section heading", "text": "plain-language paragraph"}],
+  "key_points": ["short point"],
+  "vocabulary": [{"term": "word", "meaning": "simple definition"}],
+  "examples": [{"problem": "a worked example problem", "steps": ["each line of working, as an equation"], "answer": "final answer"}],
+  "steps": [{"step": "short step name (under 8 words)", "detail": "one or two sentences narrating this step, like a teacher in a video"}],
+  "activity": {"title": "hands-on activity name", "materials": ["common household or classroom items"], "instructions": ["clear step the learner does with their hands"]},
+  "quiz": [{"question": "Which planet is closest to the Sun?", "options": ["Mercury", "Venus", "Earth", "Mars"], "answer": "A", "why": "Mercury orbits closest to the Sun."}]
+}
+(That quiz question only shows the format. Write your own questions about the lesson topic.)
+Length: write ${d.sections}. Give 3 to 6 key points, 3 to 6 vocabulary words, 4 to 6 steps, and 3 to 6 activity instructions.
+${mathRule}
+Write equations in plain text: use + - × ÷ = and ^ for powers (x^2), and sqrt() for square roots. No LaTeX.
+The quiz must have exactly ${d.quiz} questions. Each "options" list has exactly 4 items, and each item is the FULL answer text (like "Mercury" or "12 cm"), never just a letter like "A" or a placeholder like "option A". Do not put the choices inside the question text. "answer" is the letter (A, B, C or D) of the correct option.
+If you are not sure about a fact, keep it general instead of inventing details. Keep everything safe and age-appropriate.`;
+  return [
+    { role: "system", content: system },
+    { role: "user", content: `Topic: ${topic}\nLevel: ${level}\nDepth: ${depthKey}\nReturn the JSON lesson now.` }
+  ];
+}
+
+let currentCtl = null;
+
+async function postChat(body, signal) {
+  return fetch(BASE + "/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+}
+async function readErrorText(res) {
+  const t = await res.text().catch(() => "");
+  try { const j = JSON.parse(t); return (j.error && (j.error.message || j.error)) || t; } catch { return t; }
+}
+
+// Reads a streaming (or normal) reply and returns the text the model wrote.
+async function readReply(res, onProgress) {
+  const ct = res.headers.get("content-type") || "";
+  if (!ct.includes("event-stream") || !res.body) {
+    const j = await res.json();
+    if (j.error) throw new Error(j.error.message || String(j.error));
+    const c = (j.choices && j.choices[0]) || {};
+    const m = c.message || {};
+    return { content: m.content || "", reasoning: m.reasoning_content || m.reasoning || "", finish: c.finish_reason };
+  }
+  const reader = res.body.getReader(); const dec = new TextDecoder();
+  let buf = "", content = "", reasoning = "", finish = null;
+  const handle = (line) => {
+    line = line.trim();
+    if (!line.startsWith("data:")) return;
+    const data = line.slice(5).trim();
+    if (!data || data === "[DONE]") return;
+    let j; try { j = JSON.parse(data); } catch { return; }
+    if (j.error) throw new Error(j.error.message || String(j.error));
+    const c = (j.choices && j.choices[0]) || {};
+    const d = c.delta || c.message || {};
+    if (d.content) content += d.content;
+    const r = d.reasoning_content || d.reasoning;
+    if (r) reasoning += r;
+    if (c.finish_reason) finish = c.finish_reason;
+    onProgress(content.length, reasoning.length);
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) { handle(buf.slice(0, i)); buf = buf.slice(i + 1); }
+  }
+  handle(buf);
+  return { content, reasoning, finish };
+}
+
+// Pulls a JSON object out of messy model text.
+function safeParse(text) {
+  if (!text) return null;
+  let t = String(text);
+  t = t.replace(/<think>[\s\S]*?<\/think>/gi, "");
+  if (/<\/think>/i.test(t)) t = t.slice(t.search(/<\/think>/i) + 8);
+  t = t.replace(/```(?:json)?/gi, "");
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  t = t.slice(a, b + 1);
+  const tries = [t, t.replace(/,\s*([}\]])/g, "$1"), t.replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, "$1")];
+  for (const s of tries) { try { const o = JSON.parse(s); if (o && typeof o === "object") return o; } catch {} }
+  return null;
+}
+
+// Turns whatever the model sent into a clean, complete lesson (or throws).
+function normalize(o, topic) {
+  const str = (v) => (typeof v === "string" ? v.trim() : v == null ? "" : String(v).trim());
+  const list = (v) => {
+    if (Array.isArray(v)) return v.map(x => (typeof x === "object" && x ? str(x.text || x.step || x.title || Object.values(x)[0]) : str(x))).filter(Boolean);
+    if (typeof v === "string") return v.split(/\n+/).map(s => s.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+    return [];
+  };
+  const L = {};
+  // sections (also accept an older single "explanation" string)
+  L.sections = [];
+  if (Array.isArray(o.sections)) {
+    for (const s of o.sections) {
+      if (typeof s === "string" && s.trim()) L.sections.push({ heading: "", text: s.trim() });
+      else if (s && typeof s === "object") { const t = str(s.text || s.content || s.body || s.paragraph); if (t) L.sections.push({ heading: str(s.heading || s.title), text: t }); }
+    }
+  } else if (typeof o.sections === "string" && o.sections.trim()) L.sections.push({ heading: "", text: o.sections.trim() });
+  const extra = str(o.explanation || o.lesson || o.summary);
+  if (extra && !L.sections.length) L.sections.push({ heading: "", text: extra });
+  const totalText = L.sections.map(s => s.text).join(" ");
+  if (totalText.length < 40) throw new Error("The reply had no lesson text.");
+  L.title = str(o.title) || "Your lesson";
+  L.image_search = str(o.image_search || o.wikipedia || o.image) || topic;
+  L.key_points = list(o.key_points || o.keyPoints || o.points).slice(0, 8);
+  L.vocabulary = (Array.isArray(o.vocabulary) ? o.vocabulary : []).map(v =>
+    v && typeof v === "object" ? { term: str(v.term || v.word), meaning: str(v.meaning || v.definition) } : null).filter(v => v && v.term && v.meaning).slice(0, 10);
+  L.examples = (Array.isArray(o.examples) ? o.examples : []).map(e => {
+    if (!e || typeof e !== "object") return null;
+    const problem = str(e.problem || e.question || e.example);
+    if (!problem) return null;
+    return { problem, steps: list(e.steps || e.working || e.solution), answer: str(e.answer || e.result) };
+  }).filter(Boolean).slice(0, 6);
+  // steps for the diagram + demo: objects {step, detail} or plain strings
+  const rawSteps = Array.isArray(o.steps) ? o.steps : list(o.steps || o.diagram_steps || o.diagram);
+  L.steps = rawSteps.map(s => {
+    if (s && typeof s === "object") return { step: str(s.step || s.title || s.name || s.label), detail: str(s.detail || s.narration || s.description || s.text) };
+    return { step: str(s), detail: "" };
+  }).filter(s => s.step).slice(0, 8);
+  if (!L.steps.length) L.steps = L.key_points.slice(0, 5).map(p => ({ step: p, detail: "" }));
+  const act = (o.activity && typeof o.activity === "object") ? o.activity : { instructions: o.activity };
+  L.activity = { title: str(act.title) || "Try it yourself", materials: list(act.materials), instructions: list(act.instructions || act.steps) };
+  L.quiz = [];
+  for (const q of Array.isArray(o.quiz) ? o.quiz : []) {
+    if (!q || typeof q !== "object") continue;
+    const fixed = fixOptions(str(q.question || q.q), q.options ?? q.choices, str);
+    if (!fixed) continue;
+    const { question, options } = fixed;
+    const ans = q.answer ?? q.correct ?? q.answer_index;
+    let idx = -1;
+    if (typeof ans === "number") idx = ans >= 0 && ans < options.length ? ans : ans - 1;
+    else {
+      const s = str(ans);
+      if (/^[A-Fa-f]$/.test(s) || /^[A-Fa-f][.)]/.test(s)) idx = s.toUpperCase().charCodeAt(0) - 65;
+      else if (/^\d+$/.test(s)) idx = Number(s) - 1;
+      else idx = options.findIndex(op => op.toLowerCase() === s.toLowerCase());
+    }
+    if (idx < 0 || idx >= options.length) continue;
+    L.quiz.push({ question, options, answer: idx, why: str(q.why || q.explanation) });
+  }
+  return L;
+}
+
+// Repairs quiz options that small models often get wrong:
+// letters only ["A","B","C","D"], placeholders ["option A"...], {A:"..",B:".."} maps,
+// [{label:"A", text:".."}] objects, or the real choices hidden inside the question text.
+function fixOptions(question, raw, str) {
+  if (raw && !Array.isArray(raw) && typeof raw === "object") raw = Object.values(raw);
+  if (typeof raw === "string") raw = raw.split(/\n+|\s*;\s*/);
+  let opts = (Array.isArray(raw) ? raw : []).map(x => {
+    if (x && typeof x === "object") return str(x.text ?? x.option ?? x.value ?? x.choice ?? x.answer ?? Object.values(x).filter(v => typeof v === "string").sort((a, b) => b.length - a.length)[0]);
+    return str(x);
+  }).filter(Boolean);
+  const bare = (s) => s.replace(/^option\s*/i, "").replace(/[()\[\].:\s]/g, "").toUpperCase();
+  const isPlaceholder = (s, i) => bare(s) === "ABCDEF"[i] || bare(s) === String(i + 1) && /^option/i.test(s) || /^(\.\.\.|…|text|answer)$/i.test(s.trim());
+  const placeholders = opts.length >= 2 && opts.every(isPlaceholder);
+  if (opts.length < 2 || placeholders) {
+    // Look for "A) ... B) ... C) ... D) ..." inside the question
+    const m = question.match(/[\s:?]\(?A[.):]\s*([\s\S]+?)\s+\(?B[.):]\s*([\s\S]+?)\s+\(?C[.):]\s*([\s\S]+?)(?:\s+\(?D[.):]\s*([\s\S]+?))?\s*$/);
+    if (!m) return null;
+    opts = [m[1], m[2], m[3], m[4]].filter(Boolean).map(s => s.trim().replace(/[,;]$/, ""));
+    question = question.slice(0, m.index + 1).trim();
+  }
+  opts = opts.map(s => s.replace(/^(?:option\s*)?\(?[A-Fa-f][.):]\s+/i, "").trim()).filter(Boolean).slice(0, 6);
+  if (!question || opts.length < 2 || opts.every(isPlaceholder)) return null;
+  if (new Set(opts.map(s => s.toLowerCase())).size < opts.length) return null;
+  return { question, options: opts };
+}
+
+function setProgress(text) { $("#progress").classList.remove("hidden"); $("#progress-text").textContent = text; }
+function hideProgress() { $("#progress").classList.add("hidden"); }
+function showError(html) { const e = $("#error"); e.innerHTML = html; e.classList.remove("hidden"); }
+function hideError() { $("#error").classList.add("hidden"); }
+
+async function generateLesson(topic, level, model, depthKey) {
+  currentCtl = new AbortController();
+  const signal = currentCtl.signal;
+  const killer = setTimeout(() => currentCtl && currentCtl.abort("timeout"), 600000);
+  const started = Date.now();
+  let chars = 0, think = 0, phase = "Sending your topic to the AI…";
+  setProgress(phase + " (0s)");
+  const tick = setInterval(() => {
+    const s = Math.round((Date.now() - started) / 1000);
+    setProgress(`${phase} (${s}s)` + (s > 45 && !chars && !think ? " · First reply can be slow while the model warms up." : ""));
+  }, 500);
+  const onProgress = (c, r) => {
+    chars = c; think = r;
+    phase = c ? `Writing your lesson… ${c} characters` : `The model is thinking… ${r} characters`;
+  };
+
+  let raw = "";
+  try {
+    const base = { model, messages: buildMessages(topic, level, depthKey), temperature: 0.4, max_tokens: DEPTHS[depthKey].tokens, stream: true };
+    const attempts = [
+      { ...base, response_format: { type: "json_schema", json_schema: { name: "lesson", strict: true, schema: LESSON_SCHEMA } } },
+      { ...base },
+      { ...base, temperature: 0.2 }
+    ];
+    let lastProblem = "";
+    for (let i = 0; i < attempts.length; i++) {
+      if (i > 0) { phase = "That reply didn't fit the format. Trying again…"; chars = 0; think = 0; }
+      let res;
+      try { res = await postChat(attempts[i], signal); }
+      catch (e) { if (signal.aborted) throw e; throw new Error("NETWORK"); }
+      if (!res.ok) {
+        const msg = await readErrorText(res);
+        lastProblem = `LM Studio said (HTTP ${res.status}): ${msg}`;
+        if (res.status === 502 || res.status === 404) throw new Error(lastProblem);
+        continue;
+      }
+      const out = await readReply(res, onProgress);
+      raw = out.content || out.reasoning || "";
+      const obj = safeParse(out.content) || safeParse(out.reasoning);
+      if (obj) {
+        try {
+          const lesson = normalize(obj, topic);
+          lesson.meta = { model, seconds: Math.round((Date.now() - started) / 1000), raw, topic };
+          return lesson;
+        } catch (e) { lastProblem = e.message; }
+      } else {
+        lastProblem = out.finish === "length"
+          ? "The model ran out of room before finishing. Try Quick or Standard depth, turn off 'thinking', or raise the context length in LM Studio."
+          : "The reply wasn't in the lesson format.";
+      }
+    }
+    const err = new Error(lastProblem || "The model didn't return a usable lesson.");
+    err.raw = raw; throw err;
+  } finally {
+    clearTimeout(killer); clearInterval(tick); currentCtl = null;
+  }
+}
+
+/* =====================================================================
+   3. PICTURE (from Wikipedia, needs internet; hides itself if offline)
+   ===================================================================== */
+let picToken = 0;
+async function loadPicture(terms) {
+  const my = ++picToken;
+  const fig = $("#pic"); fig.classList.add("hidden");
+  for (const term of terms) {
+    if (!term) continue;
+    try {
+      const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=4&gsrsearch=" +
+        encodeURIComponent(term) + "&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=900";
+      const r = await fetchT(url, {}, 7000);
+      if (!r.ok) continue;
+      const j = await r.json();
+      const pages = Object.values((j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+      const page = pages.find(p => p.thumbnail && p.thumbnail.source && !/\.svg/i.test(p.pageimage || "")) || pages.find(p => p.thumbnail && p.thumbnail.source);
+      if (!page) continue;
+      if (my !== picToken) return;
+      const img = $("#pic-img");
+      await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = page.thumbnail.source; });
+      if (my !== picToken) return;
+      img.alt = "Picture related to " + page.title;
+      const cap = $("#pic-cap"); cap.innerHTML = "";
+      cap.append("📷 " + page.title + " · from ", el("a", { href: page.fullurl || ("https://en.wikipedia.org/wiki/" + encodeURIComponent(page.title)), target: "_blank", rel: "noopener", text: "Wikipedia" }), " (click for credits and licence)");
+      fig.classList.remove("hidden");
+      return;
+    } catch {}
+  }
+}
+
+/* =====================================================================
+   4. ANIMATED DEMO (a narrated "video" made from the lesson steps)
+   ===================================================================== */
+const demo = { i: 0, playing: false, timer: null, token: 0 };
+function demoShow(i) {
+  const steps = lesson ? lesson.steps : [];
+  if (!steps.length) return;
+  demo.i = Math.max(0, Math.min(i, steps.length - 1));
+  const s = steps[demo.i];
+  const stage = $("#demo-stage");
+  stage.classList.remove("animate"); void stage.offsetWidth; stage.classList.add("animate");
+  $("#demo-num").textContent = `Step ${demo.i + 1} of ${steps.length}`;
+  $("#demo-title").textContent = prettyMath(s.step);
+  $("#demo-detail").textContent = prettyMath(s.detail);
+  $("#demo-bar").style.width = ((demo.i + 1) / steps.length * 100) + "%";
+}
+function demoStop() {
+  demo.playing = false; demo.token++; clearTimeout(demo.timer);
+  if (ttsOK) speechSynthesis.cancel();
+  $("#demo-play").textContent = "▶ Play demo";
+}
+function demoRun() {
+  if (!demo.playing) return;
+  const my = demo.token;
+  demoShow(demo.i);
+  const s = lesson.steps[demo.i];
+  const next = () => {
+    if (my !== demo.token || !demo.playing) return;
+    if (demo.i >= lesson.steps.length - 1) { demoStop(); $("#demo-play").textContent = "↺ Replay demo"; return; }
+    demo.i++; demoRun();
+  };
+  const text = s.step + ". " + (s.detail || "");
+  if (ttsOK && $("#demo-voice").checked) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(speakable(text));
+    u.rate = Number($("#rate").value); const v = pickVoice(); if (v) u.voice = v;
+    let done = false;
+    const finish = () => { if (done) return; done = true; demo.timer = setTimeout(next, 700); };
+    u.onend = finish; u.onerror = finish;
+    // safety net in case the browser never fires onend
+    demo.timer = setTimeout(finish, 2500 + text.length * 90);
+    speechSynthesis.speak(u);
+  } else {
+    demo.timer = setTimeout(next, Math.max(3000, text.length * 55));
+  }
+}
+function demoToggle() {
+  if (demo.playing) { demoStop(); return; }
+  stopSpeech();
+  if (demo.i >= lesson.steps.length - 1) demo.i = 0;
+  demo.playing = true; demo.token++;
+  $("#demo-play").textContent = "⏸ Pause demo";
+  demoRun();
+}
+
+/* =====================================================================
+   5. SHOWING THE LESSON
+   ===================================================================== */
+let lesson = null, activeTab = null, tabStart = 0;
+
+function renderLesson(L, isSample) {
+  lesson = L;
+  demoStop(); stopSpeech();
+  $("#l-title").textContent = L.title + (isSample ? " (sample)" : "");
+
+  // Read & See
+  const secBox = $("#see-sections"); secBox.innerHTML = "";
+  L.sections.forEach((s, i) => {
+    if (s.heading) secBox.append(el("h3", { text: s.heading }));
+    else if (i === 0) secBox.append(el("h3", { text: "📚 The lesson" }));
+    s.text.split(/\n{2,}/).forEach(p => secBox.append(el("p", { text: prettyMath(p) })));
+  });
+  const exBox = $("#see-examples"); exBox.innerHTML = "";
+  L.examples.forEach((e, i) => {
+    const ol = el("ol");
+    e.steps.forEach(st => ol.append(el("li", { class: "eq", text: prettyMath(st) })));
+    exBox.append(el("div", { class: "example" },
+      el("div", { class: "prob", text: `Example ${i + 1}: ` }, el("span", { class: "eq", text: prettyMath(e.problem) })),
+      ol, e.answer ? el("span", { class: "ans eq", text: "Answer: " + prettyMath(e.answer) }) : ""));
+  });
+  $("#ex-wrap").classList.toggle("hidden", !L.examples.length);
+  const pts = $("#see-points"); pts.innerHTML = "";
+  L.key_points.forEach(p => pts.append(el("li", { text: prettyMath(p) })));
+  const voc = $("#see-vocab"); voc.innerHTML = "";
+  L.vocabulary.forEach(v => { voc.append(el("dt", { text: v.term })); voc.append(el("dd", { text: v.meaning })); });
+  $("#vocab-wrap").classList.toggle("hidden", !L.vocabulary.length);
+  const flow = $("#see-flow"); flow.innerHTML = "";
+  L.steps.forEach((s, i) => { if (i) flow.append(el("div", { class: "arrow", "aria-hidden": "true", text: "↓" })); flow.append(el("div", { class: "step", text: prettyMath(s.step) })); });
+
+  demo.i = 0; demoShow(0);
+  const q = encodeURIComponent(L.meta.topic || L.title);
+  $("#yt-link").href = "https://www.youtube.com/results?search_query=" + q + "+explained";
+  $("#ka-link").href = "https://www.khanacademy.org/search?page_search_query=" + q;
+  loadPicture([L.image_search, L.meta.topic, L.title]);
+
+  // Listen
+  buildListen(L);
+
+  // Do
+  $("#do-title").textContent = "🧪 " + L.activity.title;
+  const mats = $("#do-materials"); mats.innerHTML = "";
+  L.activity.materials.forEach(m => mats.append(el("li", { text: m })));
+  $("#do-materials-wrap").classList.toggle("hidden", !L.activity.materials.length);
+  const st = $("#do-steps"); st.innerHTML = "";
+  L.activity.instructions.forEach(m => st.append(el("li", { text: prettyMath(m) })));
+  renderQuiz(L.quiz);
+  setupOrderGame(L.steps);
+  setupMatchGame(L.vocabulary);
+
+  $("#meta").textContent = isSample ? "This sample is built in, no AI was used." : `Made by ${L.meta.model} in ${L.meta.seconds}s.`;
+  $("#raw").textContent = isSample ? "(sample lesson, nothing was sent to an AI)" : L.meta.raw;
+  $("#lesson").classList.remove("hidden");
+  openTab(favouriteFormat() || "see");
+  $("#lesson").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderQuiz(quiz) {
+  const box = $("#quiz"); box.innerHTML = ""; $("#score").textContent = "";
+  if (!quiz.length) { box.append(el("p", { class: "muted", text: "No quiz this time. Try generating again." })); return; }
+  let answered = 0, right = 0;
+  quiz.forEach((q, qi) => {
+    const fb = el("div", { class: "why", "aria-live": "polite" });
+    const wrap = el("div", { class: "q" }, el("strong", { text: `${qi + 1}. ${prettyMath(q.question)}` }));
+    const buttons = q.options.map((op, oi) => el("button", {
+      class: "opt", type: "button", text: String.fromCharCode(65 + oi) + ". " + prettyMath(op),
+      onclick: () => {
+        if (wrap.dataset.done) return;
+        wrap.dataset.done = "1"; answered++;
+        buttons[q.answer].classList.add("right");
+        if (oi === q.answer) { right++; fb.textContent = "✅ Correct! "; }
+        else { buttons[oi].classList.add("wrong"); fb.textContent = "❌ Not quite. The right answer is in green. "; }
+        if (q.why) fb.append(el("span", { class: "muted", text: prettyMath(q.why) }));
+        if (answered === quiz.length) $("#score").textContent = `🌟 You got ${right} out of ${quiz.length}.`;
+      }
+    }));
+    buttons.forEach(b => wrap.append(b)); wrap.append(fb); box.append(wrap);
+  });
+}
+
+/* ---------- Drag engine: works with mouse, touch and pen ---------- */
+let drag = null;
+function makeDraggable(node, onDrop, onTap) {
+  node.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.target.closest("button")) return;
+    e.preventDefault();
+    const r = node.getBoundingClientRect();
+    drag = { node, onDrop, onTap, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, ghost: null };
+  });
+  if (onTap) node.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } });
+}
+function dropTargetAt(x, y) { const n = document.elementFromPoint(x, y); return n ? n.closest("[data-drop]") : null; }
+function clearOver() { document.querySelectorAll(".over").forEach(n => n.classList.remove("over")); }
+document.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  if (!drag.ghost) {
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+    const g = drag.node.cloneNode(true);
+    g.classList.add("ghost"); g.removeAttribute("id"); g.style.width = drag.w + "px";
+    document.body.append(g); drag.ghost = g; drag.node.classList.add("dragging");
+  }
+  drag.ghost.style.left = (e.clientX - drag.dx) + "px";
+  drag.ghost.style.top = (e.clientY - drag.dy) + "px";
+  clearOver(); const t = dropTargetAt(e.clientX, e.clientY); if (t) t.classList.add("over");
+});
+function endDrag(e, cancelled) {
+  if (!drag) return;
+  const d = drag; drag = null; clearOver();
+  if (d.ghost) { d.ghost.remove(); d.node.classList.remove("dragging"); if (!cancelled) d.onDrop(dropTargetAt(e.clientX, e.clientY)); }
+  else if (!cancelled && d.onTap) d.onTap();
+}
+document.addEventListener("pointerup", (e) => endDrag(e, false));
+document.addEventListener("pointercancel", (e) => endDrag(e, true));
+
+function shuffled(n) {
+  const a = [...Array(n).keys()];
+  if (n < 2) return a;
+  do { for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
+  while (a.every((v, i) => v === i));
+  return a;
+}
+
+/* ---------- Game 1: put the steps in order ---------- */
+const orderGame = { order: [], steps: [] };
+function setupOrderGame(steps) {
+  orderGame.steps = steps.map(s => s.step);
+  const ok = orderGame.steps.length >= 3;
+  $("#order-game").classList.toggle("hidden", !ok);
+  if (!ok) return;
+  orderGame.order = shuffled(orderGame.steps.length);
+  $("#order-result").textContent = "";
+  drawOrder(false);
+}
+function moveOrder(from, to) {
+  if (to < 0 || to >= orderGame.order.length || from === to) return;
+  const [x] = orderGame.order.splice(from, 1); orderGame.order.splice(to, 0, x);
+  $("#order-result").textContent = ""; drawOrder(false);
+}
+function drawOrder(mark) {
+  const box = $("#order-list"); box.innerHTML = "";
+  orderGame.order.forEach((si, pos) => {
+    const li = el("li", { class: "drag-item" + (mark ? (si === pos ? " right" : " wrong") : ""), "data-drop": "order", "data-pos": String(pos) },
+      el("span", { class: "num", text: String(pos + 1) }),
+      el("span", { class: "txt", text: prettyMath(orderGame.steps[si]) }),
+      el("span", { class: "grip", "aria-hidden": "true", text: "⠿" }),
+      el("span", { class: "mv" },
+        el("button", { type: "button", "aria-label": "Move up", text: "▲", onclick: () => moveOrder(pos, pos - 1) }),
+        el("button", { type: "button", "aria-label": "Move down", text: "▼", onclick: () => moveOrder(pos, pos + 1) })));
+    makeDraggable(li, (t) => { if (t && t.dataset.drop === "order") moveOrder(pos, Number(t.dataset.pos)); });
+    box.append(li);
+  });
+}
+function checkOrder() {
+  const right = orderGame.order.filter((si, pos) => si === pos).length, n = orderGame.order.length;
+  drawOrder(true);
+  $("#order-result").textContent = right === n ? "🌟 Perfect order!" : `${right} of ${n} in the right spot. Move the red ones and check again.`;
+}
+
+/* ---------- Game 2: match the words ---------- */
+const matchGame = { pairs: [], rows: [], placed: {}, selected: null };
+function setupMatchGame(vocab) {
+  matchGame.pairs = vocab.slice(0, 5);
+  const ok = matchGame.pairs.length >= 3;
+  $("#match-game").classList.toggle("hidden", !ok);
+  if (!ok) return;
+  matchGame.rows = shuffled(matchGame.pairs.length);   // which meaning is shown in each row
+  matchGame.bankOrder = shuffled(matchGame.pairs.length);
+  matchGame.placed = {}; matchGame.selected = null;
+  $("#match-result").textContent = "";
+  drawMatch(false);
+}
+function placeTerm(term, row) {
+  for (const r of Object.keys(matchGame.placed)) if (matchGame.placed[r] === term) delete matchGame.placed[r];
+  if (row !== null) matchGame.placed[row] = term;
+  matchGame.selected = null; $("#match-result").textContent = ""; drawMatch(false);
+}
+function termChip(term) {
+  const chip = el("div", { class: "chip" + (matchGame.selected === term ? " selected" : ""), role: "button", tabindex: "0", text: matchGame.pairs[term].term,
+    "aria-label": "Word: " + matchGame.pairs[term].term + (matchGame.selected === term ? " (selected)" : "") });
+  makeDraggable(chip,
+    (t) => { if (!t) return; if (t.dataset.drop === "slot") placeTerm(term, Number(t.dataset.row)); else if (t.dataset.drop === "bank") placeTerm(term, null); },
+    () => { matchGame.selected = matchGame.selected === term ? null : term; drawMatch(false); const again = document.querySelector(".chip.selected"); if (again) again.focus(); });
+  return chip;
+}
+function drawMatch(mark) {
+  const bank = $("#match-bank"); bank.innerHTML = "";
+  const placedTerms = new Set(Object.values(matchGame.placed));
+  matchGame.bankOrder.forEach(t => { if (!placedTerms.has(t)) bank.append(termChip(t)); });
+  const rows = $("#match-rows"); rows.innerHTML = "";
+  matchGame.rows.forEach((pairIdx, row) => {
+    const term = matchGame.placed[row];
+    const slot = el("div", { class: "slot" + (mark ? (term === pairIdx ? " right" : " wrong") : ""), "data-drop": "slot", "data-row": String(row), tabindex: "0", role: "button",
+      "aria-label": "Box for: " + matchGame.pairs[pairIdx].meaning });
+    if (term !== undefined) slot.append(termChip(term)); else slot.append("Drop a word here");
+    const tapSlot = () => { if (matchGame.selected !== null) placeTerm(matchGame.selected, row); };
+    slot.addEventListener("click", (e) => { if (!e.target.closest(".chip")) tapSlot(); });
+    slot.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === slot) { e.preventDefault(); tapSlot(); } });
+    rows.append(el("div", { class: "match-row" }, slot, el("div", { text: matchGame.pairs[pairIdx].meaning })));
+  });
+}
+$("#match-bank").addEventListener("click", (e) => { if (!e.target.closest(".chip") && matchGame.selected !== null) placeTerm(matchGame.selected, null); });
+function checkMatch() {
+  const n = matchGame.rows.length;
+  if (Object.keys(matchGame.placed).length < n) { $("#match-result").textContent = "Place every word first!"; return; }
+  const right = matchGame.rows.filter((p, row) => matchGame.placed[row] === p).length;
+  drawMatch(true);
+  $("#match-result").textContent = right === n ? "🌟 All matched!" : `${right} of ${n} correct. Drag the red ones somewhere else and check again.`;
+}
+
+/* ---------- Tabs + engagement tracking ---------- */
+function stats() { return store.get("stats", { see: { up: 0, down: 0, secs: 0 }, listen: { up: 0, down: 0, secs: 0 }, do: { up: 0, down: 0, secs: 0 } }); }
+function saveTime() {
+  if (!activeTab || !tabStart) return;
+  const s = stats(); s[activeTab].secs += Math.round((Date.now() - tabStart) / 1000); store.set("stats", s);
+  tabStart = Date.now();
+}
+function openTab(name) {
+  saveTime();
+  activeTab = name; tabStart = Date.now();
+  for (const k of Object.keys(FORMATS)) {
+    $("#tab-" + k).setAttribute("aria-selected", String(k === name));
+    $("#p-" + k).classList.toggle("hidden", k !== name);
+  }
+  if (name !== "listen") stopSpeech();
+  if (name !== "see") demoStop();
+  document.querySelectorAll("[data-vote]").forEach(b => b.setAttribute("aria-pressed", "false"));
+  $("#vote-thanks").textContent = "";
+  renderStats();
+}
+function favouriteFormat() {
+  const s = stats(); let best = null, bestScore = 0;
+  for (const k of Object.keys(FORMATS)) {
+    const score = s[k].up * 2 - s[k].down + s[k].secs / 60;
+    if (score > bestScore) { bestScore = score; best = k; }
+  }
+  return best;
+}
+function renderStats() {
+  const s = stats();
+  $("#stats").innerHTML = Object.keys(FORMATS).map(k =>
+    `<div><b>${FORMATS[k]}</b>: 👍 ${s[k].up} · 👎 ${s[k].down} · ${Math.round(s[k].secs / 60)} min</div>`).join("");
+  const f = favouriteFormat();
+  $("#fav-line").innerHTML = f ? `<span class="fav">Your top format so far: ${FORMATS[f]}</span> <span class="muted">(we open it first)</span>` : "Try each tab and rate it. Mind Muscle will learn which format you like best.";
+}
+
+/* ---------- Listen (text-to-speech) ---------- */
+let sentences = [];
+const ttsOK = "speechSynthesis" in window;
+function splitSentences(t) { return String(t).split(/(?<=[.!?])\s+(?=["'(A-Z0-9])/).map(s => s.trim()).filter(Boolean); }
+function buildListen(L) {
+  const box = $("#listen-text"); box.innerHTML = ""; sentences = [];
+  const block = (heading, text) => {
+    if (heading) box.append(el("h4", { text: heading }));
+    const p = el("p");
+    splitSentences(text).forEach(s => { const i = sentences.length; sentences.push((heading && !p.childNodes.length ? heading + ". " : "") + s); p.append(el("span", { class: "sentence", id: "s" + i, text: prettyMath(s) + " " })); });
+    box.append(p);
+  };
+  L.sections.forEach(s => block(s.heading, s.text));
+  L.examples.forEach((e, i) => block(`Example ${i + 1}`, [e.problem.replace(/[.?]?$/, "."), ...e.steps.map(x => x.replace(/[.]?$/, ".")), e.answer ? "The answer is " + e.answer.replace(/[.]?$/, ".") : ""].filter(Boolean).join(" ")));
+  if (L.key_points.length) block("Key points", L.key_points.map(p => p.replace(/[.!?]*$/, ".")).join(" "));
+  if (L.vocabulary.length) block("Key words", L.vocabulary.map(v => `${v.term}: ${v.meaning.replace(/[.!?]*$/, ".")}`).join(" "));
+}
+function clearHighlight() { document.querySelectorAll(".sentence.now").forEach(n => n.classList.remove("now")); }
+function stopSpeech() { if (ttsOK) speechSynthesis.cancel(); clearHighlight(); }
+function pickVoice() { return ttsOK ? speechSynthesis.getVoices().find(x => x.name === $("#voice").value) : null; }
+function play() {
+  if (!ttsOK || !sentences.length) return;
+  if (speechSynthesis.paused) { speechSynthesis.resume(); return; }
+  demoStop(); stopSpeech();
+  const v = pickVoice();
+  sentences.forEach((s, i) => {
+    const u = new SpeechSynthesisUtterance(speakable(s));   // one sentence at a time avoids Chrome's long-text cutoff
+    u.rate = Number($("#rate").value); if (v) u.voice = v;
+    u.onstart = () => { clearHighlight(); const n = $("#s" + i); if (n) { n.classList.add("now"); n.scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
+    if (i === sentences.length - 1) u.onend = clearHighlight;
+    speechSynthesis.speak(u);
+  });
+}
+function loadVoices() {
+  if (!ttsOK) return;
+  const sel = $("#voice"), keep = sel.value;
+  const all = speechSynthesis.getVoices();
+  const en = all.filter(v => /^en/i.test(v.lang));
+  sel.innerHTML = "";
+  const use = en.length ? en : all;
+  if (!use.length) { sel.append(el("option", { value: "", text: "Default voice" })); return; }
+  use.forEach(v => sel.append(el("option", { value: v.name, text: v.name })));
+  if (keep) sel.value = keep;
+}
+
+/* ---------- Built-in sample lessons (work with no AI; good demo backup) ---------- */
+const SAMPLES = {
+  science: {
+    title: "Photosynthesis: How Plants Make Food", image_search: "Photosynthesis",
+    sections: [
+      { heading: "What is photosynthesis?", text: "Plants can't go to the store, so they make their own food using sunlight. This process is called photosynthesis, which means \"putting together with light.\" It happens mostly in the leaves, inside tiny parts called chloroplasts. Chloroplasts contain chlorophyll, the green substance that gives leaves their colour and captures energy from sunlight." },
+      { heading: "The ingredients", text: "A plant needs three things. Sunlight gives the energy. Water travels up from the roots through tubes in the stem. Carbon dioxide, a gas, enters through tiny holes in the leaves called stomata. Using the sun's energy, the plant combines water and carbon dioxide to make glucose, a sugar it uses for energy and growth." },
+      { heading: "The equation", text: "Scientists write photosynthesis as an equation: 6CO2 + 6H2O + light energy → C6H12O6 + 6O2. In words, six carbon dioxide molecules plus six water molecules, using light, make one glucose molecule and six oxygen molecules. The oxygen is released into the air, and it is the oxygen we breathe." },
+      { heading: "Why it matters", text: "Almost every food chain starts with photosynthesis. Animals eat plants, or eat animals that ate plants. Plants and animals also depend on each other for gases: we breathe out carbon dioxide that plants use, and plants give off oxygen that we need." }
+    ],
+    key_points: ["Photosynthesis is how plants make their own food.", "Chlorophyll in leaves captures sunlight.", "Plants use water and carbon dioxide to make glucose.", "Oxygen is released as a by-product.", "Almost all food chains start with photosynthesis."],
+    vocabulary: [{ term: "Chlorophyll", meaning: "The green substance in leaves that captures sunlight." }, { term: "Chloroplast", meaning: "The tiny part of a plant cell where photosynthesis happens." }, { term: "Stomata", meaning: "Tiny holes in leaves that let gases in and out." }, { term: "Glucose", meaning: "A sugar the plant makes and uses for energy." }],
+    examples: [{ problem: "Balance check: count the atoms on each side of 6CO2 + 6H2O → C6H12O6 + 6O2", steps: ["Carbon: 6 × 1 = 6 on the left, 6 on the right", "Hydrogen: 6 × 2 = 12 on the left, 12 on the right", "Oxygen: (6 × 2) + (6 × 1) = 12 + 6 = 18 on the left", "Oxygen: 6 + (6 × 2) = 6 + 12 = 18 on the right"], answer: "Every atom balances, so the equation is correct" }],
+    steps: [
+      { step: "Sunlight hits the leaf", detail: "Light from the sun shines onto the plant's flat, wide leaves." },
+      { step: "Chlorophyll captures the light", detail: "Inside the chloroplasts, green chlorophyll soaks up the light's energy." },
+      { step: "Water and CO2 come in", detail: "Roots pull up water, and tiny holes called stomata let carbon dioxide into the leaf." },
+      { step: "The plant makes glucose", detail: "Using the captured energy, the plant joins water and carbon dioxide into sugar." },
+      { step: "Oxygen is released", detail: "Leftover oxygen escapes through the stomata into the air for us to breathe." }
+    ],
+    activity: { title: "Leaf Bubble Experiment", materials: ["A fresh green leaf", "A clear bowl of water", "A sunny window", "A magnifying glass (optional)"], instructions: ["Fill the bowl with room-temperature water.", "Put the leaf in the water and hold it under with a small stone.", "Place the bowl in bright sunlight for one to two hours.", "Look closely at the leaf's surface for tiny bubbles.", "Those bubbles are gas, mostly oxygen, made during photosynthesis."] },
+    quiz: [
+      { question: "What do plants make during photosynthesis?", options: ["Glucose (sugar)", "Salt", "Protein powder", "Soil"], answer: 0, why: "Plants combine water and carbon dioxide into glucose." },
+      { question: "Which part of the leaf captures sunlight?", options: ["Roots", "Chlorophyll", "Bark", "Petals"], answer: 1, why: "Chlorophyll is the green substance that absorbs light." },
+      { question: "Which gas do plants release that we breathe?", options: ["Carbon dioxide", "Helium", "Oxygen", "Nitrogen"], answer: 2, why: "Oxygen is the by-product of photosynthesis." },
+      { question: "In 6CO2 + 6H2O → C6H12O6 + 6O2, how many oxygen molecules are made?", options: ["1", "6", "12", "18"], answer: 1, why: "The equation ends with 6O2, which is 6 oxygen molecules." }
+    ]
+  },
+  math: {
+    title: "Adding Fractions", image_search: "Fraction",
+    sections: [
+      { heading: "What is a fraction?", text: "A fraction shows part of a whole. The bottom number, the denominator, tells you how many equal pieces the whole is cut into. The top number, the numerator, tells you how many of those pieces you have. In 3/4, the whole is cut into 4 pieces and you have 3 of them." },
+      { heading: "Same denominators", text: "When two fractions have the same denominator, the pieces are the same size, so you just add the tops. For example, 2/7 + 3/7 = 5/7. The denominator stays 7 because the size of each piece did not change." },
+      { heading: "Different denominators", text: "If the denominators are different, the pieces are different sizes, so you can't add them yet. First find a common denominator, usually the lowest common multiple of the two bottoms. Then rewrite each fraction so it has that denominator, add the tops, and simplify if you can. For example, 1/3 + 1/4 = 4/12 + 3/12 = 7/12." },
+      { heading: "Simplifying", text: "To simplify, divide the top and bottom by the same number. For example, 6/8 = (6 ÷ 2)/(8 ÷ 2) = 3/4. A fraction is in simplest form when the top and bottom share no common factor except 1." }
+    ],
+    key_points: ["The denominator is the number of equal pieces; the numerator is how many you have.", "Same denominators: add the numerators, keep the denominator.", "Different denominators: find a common denominator first.", "Always simplify your answer if you can."],
+    vocabulary: [{ term: "Numerator", meaning: "The top number of a fraction." }, { term: "Denominator", meaning: "The bottom number of a fraction." }, { term: "Common denominator", meaning: "A shared bottom number that lets you add fractions." }, { term: "Simplify", meaning: "Divide top and bottom by the same number to make the fraction smaller." }],
+    examples: [
+      { problem: "2/7 + 3/7", steps: ["The denominators are both 7", "2/7 + 3/7 = (2 + 3)/7", "= 5/7"], answer: "5/7" },
+      { problem: "1/3 + 1/4", steps: ["Lowest common multiple of 3 and 4 is 12", "1/3 = (1 × 4)/(3 × 4) = 4/12", "1/4 = (1 × 3)/(4 × 3) = 3/12", "4/12 + 3/12 = 7/12"], answer: "7/12" },
+      { problem: "5/6 + 1/4", steps: ["Lowest common multiple of 6 and 4 is 12", "5/6 = 10/12 and 1/4 = 3/12", "10/12 + 3/12 = 13/12", "13/12 = 1 1/12"], answer: "13/12, or 1 1/12" }
+    ],
+    steps: [
+      { step: "Look at the denominators", detail: "Check the bottom numbers. If they match, jump straight to adding the tops." },
+      { step: "Find a common denominator", detail: "If they don't match, find the lowest common multiple, like 12 for thirds and quarters." },
+      { step: "Rewrite each fraction", detail: "Multiply top and bottom by the same number, so 1/3 becomes 4/12." },
+      { step: "Add the numerators", detail: "Add only the top numbers: 4/12 + 3/12 = 7/12. The bottom stays the same." },
+      { step: "Simplify the answer", detail: "Divide top and bottom by any shared factor so the answer is as simple as possible." }
+    ],
+    activity: { title: "Paper Strip Fractions", materials: ["3 strips of paper the same length", "A ruler", "Coloured markers", "Scissors"], instructions: ["Fold one strip into 3 equal parts and another into 4 equal parts.", "Colour 1 part of the thirds strip and 1 part of the quarters strip.", "Fold the third strip into 12 equal parts.", "Line the coloured pieces up against the twelfths strip and count how many twelfths they cover.", "Check that you get 4/12 + 3/12 = 7/12."] },
+    quiz: [
+      { question: "What is 3/8 + 2/8?", options: ["5/16", "5/8", "6/8", "1/8"], answer: 1, why: "Same denominator: 3 + 2 = 5, so 5/8." },
+      { question: "What is the lowest common denominator of 1/2 and 1/3?", options: ["5", "3", "6", "12"], answer: 2, why: "6 is the lowest number both 2 and 3 divide into." },
+      { question: "What is 1/2 + 1/3?", options: ["2/5", "5/6", "2/6", "1/6"], answer: 1, why: "1/2 = 3/6 and 1/3 = 2/6, so 3/6 + 2/6 = 5/6." },
+      { question: "Simplify 8/12.", options: ["2/3", "4/6", "3/4", "1/2"], answer: 0, why: "Divide top and bottom by 4: 8 ÷ 4 = 2 and 12 ÷ 4 = 3." }
+    ]
+  }
+};
+
+/* =====================================================================
+   6. WIRING IT UP
+   ===================================================================== */
+function setDepth(d) {
+  depth = d; store.set("depth", d);
+  document.querySelectorAll("#depth button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.depth === d)));
+  $("#depth-hint").textContent = DEPTHS[d].hint;
+}
+document.querySelectorAll("#depth button").forEach(b => b.addEventListener("click", () => setDepth(b.dataset.depth)));
+
+$("#form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const topic = $("#topic").value.trim(), level = $("#level").value;
+  hideError();
+  if (!topic) return;
+  if (!$("#model").value) {
+    const ok = await checkConnection();
+    if (!ok || !$("#model").value) { showError("No model to use yet. Follow the steps in the <b>AI connection</b> box above, then try again."); return; }
+  }
+  store.set("model", $("#model").value);
+  $("#go").disabled = true; $("#cancel").classList.remove("hidden");
+  try {
+    const L = await generateLesson(topic, level, $("#model").value, depth);
+    renderLesson(L, false);
+  } catch (err) {
+    if (err === "timeout") {
+      showError("Stopped. The model took longer than 10 minutes. Try <b>Quick</b> depth or a smaller model.");
+    } else if (err && err.name === "AbortError") {
+      showError("Stopped.");
+    } else if (err && err.message === "NETWORK") {
+      showError("Lost the connection to LM Studio. Make sure its server is still <b>Running</b>, then click <b>Check again</b>." + (usingProxy ? "" : " If you opened this file directly, turn on <b>Enable CORS</b> in LM Studio or use server.py."));
+      checkConnection();
+    } else {
+      const m = (err && err.message) || String(err);
+      showError("<b>Couldn't make a lesson.</b> " + esc(m) +
+        "<ul><li>Click <b>Make my lesson</b> again (small models sometimes need a second try).</li>" +
+        "<li>If it keeps happening, pick <b>Quick</b> depth, try a different model, or turn off \"thinking\" for this model in LM Studio.</li></ul>" +
+        (err && err.raw ? `<details><summary>What the AI sent back</summary><pre>${esc(err.raw.slice(0, 4000))}</pre></details>` : ""));
+    }
+  } finally {
+    hideProgress(); $("#go").disabled = false; $("#cancel").classList.add("hidden");
+  }
+});
+$("#cancel").addEventListener("click", () => { if (currentCtl) currentCtl.abort(); });
+document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => {
+  hideError();
+  const S = SAMPLES[b.dataset.sample];
+  renderLesson({ ...S, meta: { topic: S.title } }, true);
+}));
+$("#recheck").addEventListener("click", checkConnection);
+$("#model").addEventListener("change", () => store.set("model", $("#model").value));
+$("#base").addEventListener("change", () => {
+  BASE = $("#base").value.trim().replace(/\/+$/, "").replace(/\/v1$/, "");
+  usingProxy = BASE.endsWith("/lmstudio");
+  if (!usingProxy) store.set("base", BASE);
+  checkConnection();
+});
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => openTab(t.dataset.tab)));
+document.querySelectorAll("[data-vote]").forEach(b => b.addEventListener("click", () => {
+  if (!activeTab || b.getAttribute("aria-pressed") === "true") return;
+  const s = stats(); s[activeTab][b.dataset.vote]++; store.set("stats", s);
+  b.setAttribute("aria-pressed", "true");
+  $("#vote-thanks").textContent = "Thanks! Saved.";
+  renderStats();
+}));
+$("#reset-stats").addEventListener("click", () => { try { localStorage.removeItem("mm_stats"); } catch {} renderStats(); });
+$("#play").addEventListener("click", play);
+$("#pause").addEventListener("click", () => { if (ttsOK && speechSynthesis.speaking) speechSynthesis.pause(); });
+$("#stop").addEventListener("click", stopSpeech);
+$("#demo-play").addEventListener("click", demoToggle);
+$("#order-check").addEventListener("click", checkOrder);
+$("#order-shuffle").addEventListener("click", () => setupOrderGame(lesson.steps));
+$("#match-check").addEventListener("click", checkMatch);
+$("#match-reset").addEventListener("click", () => setupMatchGame(lesson.vocabulary));
+$("#demo-prev").addEventListener("click", () => { demoStop(); demoShow(demo.i - 1); });
+$("#demo-next").addEventListener("click", () => { demoStop(); demoShow(demo.i + 1); });
+window.addEventListener("beforeunload", saveTime);
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveTime(); else tabStart = Date.now(); });
+
+(async function init() {
+  if (!ttsOK) {
+    $("#tts-missing").classList.remove("hidden"); ["#play", "#pause", "#stop"].forEach(s => $(s).disabled = true);
+    $("#demo-voice").checked = false; $("#demo-voice").disabled = true;
+  } else { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  setDepth(depth);
+  renderStats();
+  BASE = await detectBase();
+  $("#base").value = BASE;
+  checkConnection();
+})();
+</script>
+</body>
+</html>
